@@ -187,6 +187,11 @@ const TypingArea = () => {
   const renderText = () => {
     return text.split('').map((char, index) => {
       let className = "text-2xl font-mono transition-colors duration-75 ";
+      // Handle space visibility explicitly
+      if (char === ' ') {
+         className += " min-w-[0.6em] "; // Ensure space has width
+      }
+
       if (index < input.length) {
         const typedChar = input[index];
         if (typedChar === char) {
@@ -203,8 +208,8 @@ const TypingArea = () => {
       const isGhost = settings.ghostEnabled && index === ghostIndex && index > input.length;
 
       return (
-        <span key={index} className="relative">
-          <span className={className}>{char}</span>
+        <span key={index} className="relative inline-block">
+          <span className={className}>{char === ' ' ? '\u00A0' : char}</span>
           {isGhost && (
             <span className="absolute bottom-0 left-0 w-full h-1 bg-yellow-500/50 transition-all duration-300" />
           )}
