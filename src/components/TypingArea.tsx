@@ -7,7 +7,7 @@ import { checkMastery, calculateWPM } from '@/lib/progression';
 import { CURRICULUM } from '@/lib/curriculum';
 import { useSound } from '@/hooks/useSound';
 import { SessionStats } from '@/types';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, AlertCircle } from 'lucide-react';
 import { VirtualKeyboard } from './VirtualKeyboard';
 
 const TypingArea = () => {
@@ -30,6 +30,7 @@ const TypingArea = () => {
   const [errors, setErrors] = useState(0);
   const [lastKeystrokeTime, setLastKeystrokeTime] = useState<number | null>(null);
   const [wrongKey, setWrongKey] = useState<string | undefined>(undefined);
+  const [isFocused, setIsFocused] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const textContainerRef = useRef<HTMLDivElement>(null);
@@ -55,6 +56,7 @@ const TypingArea = () => {
     setGhostIndex(0);
     setLastKeystrokeTime(null);
     setWrongKey(undefined);
+    setIsFocused(true);
 
     if (ghostIntervalRef.current) clearInterval(ghostIntervalRef.current);
     if (inputRef.current) inputRef.current.focus();
@@ -78,6 +80,16 @@ const TypingArea = () => {
 
   const handleContainerClick = () => {
     inputRef.current?.focus();
+  };
+
+  const handleFocus = () => {
+    setIsFocused(true);
+    // Optionally resume ghost timer if it was paused
+  };
+
+  const handleBlur = () => {
+    setIsFocused(false);
+    // Optionally pause ghost timer
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -234,7 +246,7 @@ const TypingArea = () => {
       </div>
 
       <div
-        className="relative w-full min-h-[300px] bg-gray-900/50 rounded-2xl p-10 shadow-2xl border border-gray-800 backdrop-blur-sm cursor-text focus-within:border-blue-500/30 focus-within:ring-1 focus-within:ring-blue-500/20 transition-all"
+        className={`relative w-full min-h-[300px] bg-gray-900/50 rounded-2xl p-10 shadow-2xl border border-gray-800 backdrop-blur-sm cursor-text transition-all ${isFocused ? 'focus-within:border-blue-500/30 focus-within:ring-1 focus-within:ring-blue-500/20' : 'opacity-80'}`}
         ref={textContainerRef}
       >
         <div className="flex flex-wrap content-start leading-loose break-all pointer-events-none select-none">
@@ -248,8 +260,24 @@ const TypingArea = () => {
           value={input}
           onChange={() => {}}
           onKeyDown={handleKeyDown}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           autoFocus
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          data-gramm="false"
+          data-m-gramm="false"
         />
+
+        {/* Focus Lost Overlay */}
+        {!isFocused && !endTime && (
+          <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center rounded-2xl z-20 backdrop-blur-sm cursor-pointer animate-in fade-in duration-200">
+             <AlertCircle size={48} className="text-gray-400 mb-4" />
+             <h2 className="text-xl font-bold text-white mb-2">Click to Resume</h2>
+          </div>
+        )}
 
         {endTime && (
           <div className="absolute inset-0 bg-black/90 flex flex-col items-center justify-center rounded-2xl z-20 backdrop-blur-md animate-in fade-in duration-300">
@@ -291,7 +319,7 @@ const TypingArea = () => {
       )}
 
       <div className="mt-8 flex gap-8 text-gray-600 text-xs uppercase tracking-widest font-mono select-none">
-        <span>Space: Skip</span>
+        {/* Removed "Space: Skip" label to prevent confusion */}
         <span>Backspace: Correct</span>
         <span>Enter: Restart</span>
       </div>
